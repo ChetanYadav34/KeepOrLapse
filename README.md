@@ -4,18 +4,24 @@ A small web app that makes a team decide which software subscriptions to keep be
 
 **The problem:** small teams pay for many tools that renew automatically. Nobody is clearly responsible for each one, so tools that are no longer used keep getting charged. KeepOrLapse gives every subscription an owner, who must mark it Keep or Cancel before the renewal date.
 
-![List of subscriptions with spend and renewal dates](docs/screenshots/list.png)
+![Dashboard with spend, decisions, renewals and savings](docs/screenshots/dashboard.png)
 
 ## Features
 
+- Open a dashboard that shows:
+  - average monthly spend, and the charges expected in each of the next 12 months, with and without planned cancellations
+  - how many subscriptions are undecided, marked keep and marked cancel
+  - how many are past due, renew within 7 days or renew in 8 to 30 days
+  - the next ones that need a decision
+  - the yearly cost saved by ended subscriptions, over the last 6 months
+- Switch the two money charts to a table of the same numbers.
 - Add a subscription with its owner, cost, billing cycle and next renewal date.
 - See which subscriptions renew within 30 days and still need a decision.
 - Mark each one **Keep** or **Cancel**, with a reason, and change your mind later.
 - Record a renewal. The date moves forward one period and the app asks for a new decision.
 - Confirm a cancellation. The subscription moves to Ended and stays as a read-only record.
-- See the total monthly spend, and the yearly cost of the subscriptions you ended.
 - Follow the history of decisions and renewals, including renewals that happened without a decision.
-- Search by tool or owner, and filter by decision. Filters are kept in the URL, so a filtered view can be refreshed or shared.
+- Search by tool or owner, and open a list for each decision from the sidebar. The search and list are kept in the URL, so they can be refreshed or shared.
 - Get clear messages for invalid input, missing records, actions that are not allowed and a server that is down.
 
 ### Workflow
@@ -40,6 +46,7 @@ stateDiagram-v2
 | Database | MongoDB with Mongoose |
 | Backend | Node.js, Express 5 |
 | Frontend | React 19, React Router, Vite, plain CSS |
+| Charts, icons and font | Recharts, Lucide, Poppins |
 | Testing | Vitest, Supertest |
 
 ## Architecture
@@ -71,8 +78,8 @@ client/
   src/
     api/           every call to the backend
     pages/         one component per screen
-    components/    reusable pieces such as the forms and stats
-    utils/         formatting
+    components/    the sidebar, dashboard cards, forms and other pieces
+    utils/         formatting, chart colours and the list of views
 ```
 
 ### Design decisions
@@ -80,6 +87,7 @@ client/
 - **Renewal dates are stored as `YYYY-MM-DD` text.** They mean a calendar day, not a moment in time. Storing text avoids time zone shifts, and this format still sorts correctly.
 - **Deciding, renewing and ending have their own endpoints.** Each has rules that a normal edit does not, and each adds a history entry in the same save.
 - **The history is embedded in the subscription document.** It is always read together with its subscription, so a separate collection would only add a second query.
+- **The dashboard has one endpoint.** The server loads the subscriptions once and calculates every number, so the frontend only draws them. This is simple and fast enough for the tens of subscriptions a small team has.
 - **Simultaneous changes are detected.** With Mongoose's `optimisticConcurrency`, a save fails with a 409 if someone else changed the subscription after the request read it.
 
 ### API
@@ -87,8 +95,8 @@ client/
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Check that the API is running |
+| GET | `/api/dashboard` | All the numbers on the dashboard |
 | GET | `/api/subscriptions` | List subscriptions. Optional: `search`, and `view` as `active`, `needs-decision`, `keep`, `cancel` or `ended` |
-| GET | `/api/subscriptions/stats` | Counts, monthly spend and yearly savings |
 | GET | `/api/subscriptions/:id` | Get one subscription with its history |
 | POST | `/api/subscriptions` | Add a subscription |
 | PATCH | `/api/subscriptions/:id` | Edit its details |
@@ -132,7 +140,7 @@ You need [Node.js](https://nodejs.org) 22.12 or newer, and MongoDB. For MongoDB,
 ## Running the app
 
 ```bash
-npm run seed   # optional: adds five sample subscriptions to an empty database
+npm run seed   # optional: adds eight sample subscriptions to an empty database
 npm run dev    # starts the API and the React app together
 ```
 
@@ -146,19 +154,20 @@ npm test
 
 The API tests need MongoDB to be running. They use a separate database, `keeporlapse-test`, and clear it as they run. To use a different one, set `MONGODB_TEST_URI`.
 
-They cover adding, validating, listing, searching, editing and deleting subscriptions, the 30-day decision window, the rules for deciding, renewing and ending, simultaneous changes and stats. Separate tests cover date calculations, such as renewing on 31 January, and frontend formatting.
+They cover adding, validating, listing, searching, editing and deleting subscriptions, the 30-day decision window, the rules for deciding, renewing and ending, simultaneous changes, and the dashboard's totals, charges by month and savings. Separate tests cover date calculations, such as renewing on 31 January, and frontend formatting.
 
 ## Screenshots
 
-| Subscription page | Validation |
-| --- | --- |
-| ![Subscription page with decision and history](docs/screenshots/detail.png) | ![Form showing validation errors](docs/screenshots/validation.png) |
+| Subscriptions | Subscription page | Validation |
+| --- | --- | --- |
+| ![List of subscriptions with renewal dates and decisions](docs/screenshots/list.png) | ![Subscription page with decision and history](docs/screenshots/detail.png) | ![Form showing validation errors](docs/screenshots/validation.png) |
 
 ## Known limitations
 
 - There are no user accounts, so anyone who can open the app can change anything. The owner is only a name.
 - The app does not send reminders. Someone has to open it to see what needs a decision.
 - It does not connect to vendors. Renewals and cancellations are recorded by hand.
+- The upcoming charges assume that costs and billing cycles stay the same.
 - All costs are in Indian rupees.
 - A monthly renewal on the 31st moves to the last day of a shorter month and then stays on that day. Edit the date to move it back.
 - If two people have the edit form open, the later save wins.
