@@ -56,7 +56,7 @@ export function DetailPage() {
   const handleDelete = () =>
     runAction(async () => {
       await deleteSubscription(id);
-      navigate('/');
+      navigate('/subscriptions');
     });
 
   // The form shows its own errors, so this lets them through.
@@ -102,79 +102,89 @@ export function DetailPage() {
         <DecisionBadge subscription={subscription} />
       </div>
 
-      <dl className="facts">
+      <div className="detail-columns">
         <div>
-          <dt>{isActive ? 'Next renewal' : 'Ended'}</dt>
-          <dd>{isActive ? `${formatDay(renewalDate)} (${describeDaysLeft(daysLeft)})` : formatDateTime(endedAt)}</dd>
-        </div>
-        <div>
-          <dt>Cost</dt>
-          <dd>
-            {formatMoney(cost)} {billingCycle}
-          </dd>
-        </div>
-        <div>
-          <dt>Owner</dt>
-          <dd>{owner}</dd>
-        </div>
-        {purpose && (
-          <div>
-            <dt>Used for</dt>
-            <dd>{purpose}</dd>
+          <dl className="facts">
+            <div>
+              <dt>{isActive ? 'Next renewal' : 'Ended'}</dt>
+              <dd>
+                {isActive
+                  ? `${formatDay(renewalDate)} (${describeDaysLeft(daysLeft)})`
+                  : formatDateTime(endedAt)}
+              </dd>
+            </div>
+            <div>
+              <dt>Cost</dt>
+              <dd>
+                {formatMoney(cost)} {billingCycle}
+              </dd>
+            </div>
+            <div>
+              <dt>Owner</dt>
+              <dd>{owner}</dd>
+            </div>
+            {purpose && (
+              <div>
+                <dt>Used for</dt>
+                <dd>{purpose}</dd>
+              </div>
+            )}
+          </dl>
+
+          <ErrorMessage message={error} />
+
+          {canRenew && (
+            <NextStep
+              text="The renewal date has arrived. Were you charged for the next period?"
+              buttonLabel="Record renewal"
+              busy={busy}
+              onClick={handleRenew}
+            />
+          )}
+          {canEnd && (
+            <NextStep
+              text="Cancel it on the vendor's website, then confirm it here."
+              buttonLabel="I have cancelled it"
+              busy={busy}
+              onClick={handleEnd}
+            />
+          )}
+          {isActive && <DecisionForm decision={decision} busy={busy} onDecide={handleDecide} />}
+
+          <div className="actions">
+            {isActive && (
+              <button className="button" disabled={busy} onClick={() => setEditing(true)}>
+                Edit details
+              </button>
+            )}
+            {confirmingDelete ? (
+              <>
+                <button className="button button-cancel" disabled={busy} onClick={handleDelete}>
+                  Delete permanently
+                </button>
+                <button className="button" disabled={busy} onClick={() => setConfirmingDelete(false)}>
+                  Don't delete
+                </button>
+              </>
+            ) : (
+              <button className="button" disabled={busy} onClick={() => setConfirmingDelete(true)}>
+                Delete record
+              </button>
+            )}
           </div>
-        )}
-      </dl>
+        </div>
 
-      <ErrorMessage message={error} />
-
-      {canRenew && (
-        <NextStep
-          text="The renewal date has arrived. Were you charged for the next period?"
-          buttonLabel="Record renewal"
-          busy={busy}
-          onClick={handleRenew}
-        />
-      )}
-      {canEnd && (
-        <NextStep
-          text="Cancel it on the vendor's website, then confirm it here."
-          buttonLabel="I have cancelled it"
-          busy={busy}
-          onClick={handleEnd}
-        />
-      )}
-      {isActive && <DecisionForm decision={decision} busy={busy} onDecide={handleDecide} />}
-
-      <h2>History</h2>
-      <ol className="history">
-        {subscription.history.map((entry) => (
-          <li key={entry._id}>
-            <p>{entry.message}</p>
-            <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
-          </li>
-        ))}
-      </ol>
-
-      <div className="actions">
-        {isActive && (
-          <button className="button" disabled={busy} onClick={() => setEditing(true)}>
-            Edit details
-          </button>
-        )}
-        {confirmingDelete ? (
-          <>
-            <button className="button button-cancel" disabled={busy} onClick={handleDelete}>
-              Delete permanently
-            </button>
-            <button className="button" disabled={busy} onClick={() => setConfirmingDelete(false)}>
-              Don't delete
-            </button>
-          </>
-        ) : (
-          <button className="button" disabled={busy} onClick={() => setConfirmingDelete(true)}>
-            Delete record
-          </button>
-        )}
+        <section>
+          <h2>History</h2>
+          <ol className="history">
+            {subscription.history.map((entry) => (
+              <li key={entry._id}>
+                <p>{entry.message}</p>
+                <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
     </>
   );
@@ -193,7 +203,7 @@ function NextStep({ text, buttonLabel, busy, onClick }) {
 
 function BackLink() {
   return (
-    <Link to="/" className="back-link">
+    <Link to="/subscriptions" className="back-link">
       ← All subscriptions
     </Link>
   );

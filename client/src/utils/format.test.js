@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeDaysLeft, formatDay, formatMoney } from './format.js';
+import { describeDaysLeft, formatDay, formatMoney, formatMonth } from './format.js';
 
 describe('describeDaysLeft', () => {
   it.each([
@@ -16,6 +16,11 @@ describe('describeDaysLeft', () => {
 describe('formatting', () => {
   it('groups rupees the Indian way', () => {
     expect(formatMoney(150000)).toBe('₹1,50,000');
+  });
+
+  it('names a month, with or without its year', () => {
+    expect(formatMonth('2027-01')).toBe('Jan');
+    expect(formatMonth('2027-01', { withYear: true })).toBe('Jan 2027');
   });
 
   it('keeps the calendar day of a renewal date', () => {

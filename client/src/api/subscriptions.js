@@ -10,7 +10,7 @@ export class ApiError extends Error {
 async function request(path, { method = 'GET', body } = {}) {
   let response;
   try {
-    response = await fetch(`/api/subscriptions${path}`, {
+    response = await fetch(`/api${path}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
@@ -32,13 +32,14 @@ async function request(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-export const listSubscriptions = (queryString) => request(`?${queryString}`);
-export const getStats = () => request('/stats');
-export const getSubscription = (id) => request(`/${id}`);
-export const createSubscription = (values) => request('/', { method: 'POST', body: values });
-export const updateSubscription = (id, values) => request(`/${id}`, { method: 'PATCH', body: values });
+export const getDashboard = () => request('/dashboard');
+export const listSubscriptions = (queryString) => request(`/subscriptions?${queryString}`);
+export const getSubscription = (id) => request(`/subscriptions/${id}`);
+export const createSubscription = (values) => request('/subscriptions', { method: 'POST', body: values });
+export const updateSubscription = (id, values) =>
+  request(`/subscriptions/${id}`, { method: 'PATCH', body: values });
 export const decide = (id, decision, reason) =>
-  request(`/${id}/decision`, { method: 'PATCH', body: { decision, reason } });
-export const renewSubscription = (id) => request(`/${id}/renew`, { method: 'POST' });
-export const endSubscription = (id) => request(`/${id}/end`, { method: 'POST' });
-export const deleteSubscription = (id) => request(`/${id}`, { method: 'DELETE' });
+  request(`/subscriptions/${id}/decision`, { method: 'PATCH', body: { decision, reason } });
+export const renewSubscription = (id) => request(`/subscriptions/${id}/renew`, { method: 'POST' });
+export const endSubscription = (id) => request(`/subscriptions/${id}/end`, { method: 'POST' });
+export const deleteSubscription = (id) => request(`/subscriptions/${id}`, { method: 'DELETE' });
