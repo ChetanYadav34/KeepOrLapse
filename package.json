@@ -1,0 +1,18 @@
+{
+  "name": "keeporlapse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A subscription renewal tracker built with the MERN stack",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n api,web \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "seed": "npm run seed --prefix server",
+    "test": "npm test --prefix server && npm test --prefix client"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
