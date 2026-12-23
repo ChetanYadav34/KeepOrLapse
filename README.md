@@ -22,6 +22,7 @@ A small web app that makes a team decide which software subscriptions to keep be
 - Confirm a cancellation. The subscription moves to Ended and stays as a read-only record.
 - Follow the history of decisions and renewals, including renewals that happened without a decision.
 - Search by tool or owner, and open a list for each decision from the sidebar. The search and list are kept in the URL, so they can be refreshed or shared.
+- Use it on any screen size. The dashboard fills wide screens and becomes a single column on phones.
 - Get clear messages for invalid input, missing records, actions that are not allowed and a server that is down.
 
 ### Workflow
