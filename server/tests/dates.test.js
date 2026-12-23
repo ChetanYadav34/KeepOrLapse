@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, daysBetween, isValidDate, nextRenewalDate } from '../src/utils/dates.js';
+import { addDays, daysBetween, isValidDate, listMonths, nextRenewalDate, toDay } from '../src/utils/dates.js';
 
 describe('nextRenewalDate', () => {
   it.each([
@@ -19,6 +19,14 @@ describe('date helpers', () => {
     expect(isValidDate('2026-02-31')).toBe(false);
     expect(isValidDate('28/02/2026')).toBe(false);
     expect(isValidDate('')).toBe(false);
+  });
+
+  it('lists months across a year end', () => {
+    expect(listMonths('2026-11', 3)).toEqual(['2026-11', '2026-12', '2027-01']);
+  });
+
+  it('uses the day in India, not in UTC', () => {
+    expect(toDay(new Date('2026-03-15T20:00:00Z'))).toBe('2026-03-16');
   });
 
   it('counts days across a month end', () => {

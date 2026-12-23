@@ -10,14 +10,19 @@ export function isValidDate(text) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
 }
 
-export function today() {
+// The calendar day of a moment in time, in the app's time zone.
+export function toDay(moment) {
   // The en-CA locale formats dates as YYYY-MM-DD.
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: process.env.TIME_ZONE || 'Asia/Kolkata',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date());
+  }).format(moment);
+}
+
+export function today() {
+  return toDay(new Date());
 }
 
 export function addDays(date, days) {
@@ -26,6 +31,14 @@ export function addDays(date, days) {
 
 export function daysBetween(from, to) {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+}
+
+// Lists "count" months as "YYYY-MM", starting with the given one.
+export function listMonths(firstMonth, count) {
+  const [year, month] = firstMonth.split('-').map(Number);
+  return Array.from({ length: count }, (_, index) =>
+    new Date(Date.UTC(year, month - 1 + index, 1)).toISOString().slice(0, 7),
+  );
 }
 
 // Returns the next renewal date: one month or one year later.

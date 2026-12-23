@@ -6,6 +6,7 @@ import { Subscription } from './models/Subscription.js';
 import { addDays, today } from './utils/dates.js';
 
 const inDays = (days) => addDays(today(), days);
+const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 const history = [{ message: 'Subscription added' }];
 
 const samples = [
@@ -48,14 +49,43 @@ const samples = [
     history,
   },
   {
+    name: 'Notion',
+    owner: 'Meera',
+    cost: 1600,
+    billingCycle: 'monthly',
+    renewalDate: inDays(9),
+    purpose: 'Team wiki and meeting notes.',
+    history,
+  },
+  {
+    name: 'Sentry',
+    owner: 'Ravi',
+    cost: 2200,
+    billingCycle: 'monthly',
+    renewalDate: inDays(22),
+    purpose: 'Error tracking for the web app.',
+    history,
+  },
+  {
     name: 'Trello Premium',
     owner: 'Asha',
     cost: 900,
     billingCycle: 'monthly',
-    renewalDate: inDays(20),
+    renewalDate: inDays(-40),
     purpose: 'Replaced by GitHub Projects.',
     decision: 'cancel',
-    endedAt: new Date(),
+    endedAt: daysAgo(45),
+    history: [...history, { message: 'Decided to cancel' }, { message: 'Cancelled with the vendor' }],
+  },
+  {
+    name: 'Canva Pro',
+    owner: 'Meera',
+    cost: 6000,
+    billingCycle: 'yearly',
+    renewalDate: inDays(-95),
+    purpose: 'Social media images. The team moved to Figma.',
+    decision: 'cancel',
+    endedAt: daysAgo(100),
     history: [...history, { message: 'Decided to cancel' }, { message: 'Cancelled with the vendor' }],
   },
 ];

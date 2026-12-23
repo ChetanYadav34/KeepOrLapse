@@ -208,21 +208,3 @@ describe('simultaneous changes', () => {
     await expect(second.save()).rejects.toThrow(mongoose.Error.VersionError);
   });
 });
-
-describe('stats', () => {
-  it('returns zeros when there is no data', async () => {
-    const { body } = await request(app).get(`${BASE}/stats`);
-    expect(body).toEqual({ activeCount: 0, needsDecision: 0, monthlySpend: 0, yearlySavings: 0 });
-  });
-
-  it('adds up monthly and yearly costs, and counts ended ones as savings', async () => {
-    await add({ cost: 1000, billingCycle: 'monthly' });
-    await add({ cost: 6000, billingCycle: 'yearly', renewalDate: inDays(90) });
-    const dropped = await add({ cost: 200, billingCycle: 'monthly' });
-    await decide(dropped._id, 'cancel');
-    await end(dropped._id);
-
-    const { body } = await request(app).get(`${BASE}/stats`);
-    expect(body).toEqual({ activeCount: 2, needsDecision: 1, monthlySpend: 1500, yearlySavings: 2400 });
-  });
-});

@@ -9,7 +9,6 @@ export const subscriptionRoutes = Router();
 subscriptionRoutes.param('id', validateObjectId);
 
 subscriptionRoutes.get('/', subscriptions.list);
-subscriptionRoutes.get('/stats', subscriptions.stats); // must stay above "/:id"
 subscriptionRoutes.get('/:id', subscriptions.get);
 subscriptionRoutes.post('/', requireJsonBody, subscriptions.create);
 subscriptionRoutes.patch('/:id', requireJsonBody, subscriptions.update);

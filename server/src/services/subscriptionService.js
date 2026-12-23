@@ -124,24 +124,3 @@ export async function deleteSubscription(id) {
   const subscription = await Subscription.findByIdAndDelete(id);
   if (!subscription) throw new AppError(404, 'Subscription not found');
 }
-
-export async function getStats() {
-  // Converts every cost to a yearly amount so the two billing cycles can be added up.
-  const yearlyCost = { $cond: [{ $eq: ['$billingCycle', 'yearly'] }, '$cost', { $multiply: ['$cost', 12] }] };
-
-  const [totals, needsDecision] = await Promise.all([
-    Subscription.aggregate([
-      { $group: { _id: { $eq: ['$endedAt', null] }, count: { $sum: 1 }, yearly: { $sum: yearlyCost } } },
-    ]),
-    Subscription.countDocuments(needsDecisionFilter()),
-  ]);
-
-  const active = totals.find((group) => group._id === true);
-  const ended = totals.find((group) => group._id === false);
-  return {
-    activeCount: active?.count ?? 0,
-    needsDecision,
-    monthlySpend: (active?.yearly ?? 0) / 12,
-    yearlySavings: ended?.yearly ?? 0,
-  };
-}

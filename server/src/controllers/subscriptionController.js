@@ -7,10 +7,6 @@ export async function list(req, res) {
   res.json(await subscriptionService.listSubscriptions(req.query));
 }
 
-export async function stats(req, res) {
-  res.json(await subscriptionService.getStats());
-}
-
 export async function get(req, res) {
   res.json(await subscriptionService.getSubscription(req.params.id));
 }
