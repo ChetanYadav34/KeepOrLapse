@@ -33,41 +33,43 @@ export function ChargesCard({ monthlySpend, plannedMonthlySpend, charges }) {
       </p>
 
       <h3>Charges in the next 12 months</h3>
-      <ResponsiveContainer width="100%" height={190}>
-        <BarChart data={charges} barGap={2} barCategoryGap="28%" margin={{ left: 0, right: 0, top: 8 }}>
-          <CartesianGrid vertical={false} stroke={COLORS.grid} strokeDasharray="4 4" />
-          <XAxis
-            dataKey="month"
-            tickFormatter={(month) => formatMonth(month)}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis tickFormatter={formatShortMoney} axisLine={false} tickLine={false} width={52} />
-          <Tooltip
-            cursor={{ fill: COLORS.hover }}
-            content={
-              <ChartTooltip
-                formatLabel={(month) => formatMonth(month, { withYear: true })}
-                formatValue={formatMoney}
-              />
-            }
-          />
-          <Bar
-            dataKey="planned"
-            name="After planned cancellations"
-            fill={COLORS.main}
-            radius={[4, 4, 0, 0]}
-            maxBarSize={12}
-          />
-          <Bar
-            dataKey="ifAllRenew"
-            name="If everything renews"
-            fill={COLORS.context}
-            radius={[4, 4, 0, 0]}
-            maxBarSize={12}
-          />
-        </BarChart>
-      </ResponsiveContainer>
+      <div className="chart">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={charges} barGap={2} barCategoryGap="28%" margin={{ left: 0, right: 0, top: 8 }}>
+            <CartesianGrid vertical={false} stroke={COLORS.grid} strokeDasharray="4 4" />
+            <XAxis
+              dataKey="month"
+              tickFormatter={(month) => formatMonth(month)}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis tickFormatter={formatShortMoney} axisLine={false} tickLine={false} width={52} />
+            <Tooltip
+              cursor={{ fill: COLORS.hover }}
+              content={
+                <ChartTooltip
+                  formatLabel={(month) => formatMonth(month, { withYear: true })}
+                  formatValue={formatMoney}
+                />
+              }
+            />
+            <Bar
+              dataKey="planned"
+              name="After planned cancellations"
+              fill={COLORS.main}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={12}
+            />
+            <Bar
+              dataKey="ifAllRenew"
+              name="If everything renews"
+              fill={COLORS.context}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={12}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
       <ul className="legend">
         <li style={{ '--dot': COLORS.main }}>After planned cancellations</li>
         <li style={{ '--dot': COLORS.context }}>If everything renews</li>

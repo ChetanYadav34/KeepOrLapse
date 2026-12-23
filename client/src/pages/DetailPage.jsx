@@ -78,7 +78,7 @@ export function DetailPage() {
 
   if (editing) {
     return (
-      <>
+      <div className="form-page">
         <h1>Edit {name}</h1>
         <SubscriptionForm
           initialValues={{ name, owner, cost, billingCycle, renewalDate, purpose }}
@@ -86,7 +86,7 @@ export function DetailPage() {
           onSubmit={handleEdit}
           onCancel={() => setEditing(false)}
         />
-      </>
+      </div>
     );
   }
 
@@ -104,7 +104,7 @@ export function DetailPage() {
 
       <div className="detail-columns">
         <div>
-          <dl className="facts">
+          <dl className="card facts">
             <div>
               <dt>{isActive ? 'Next renewal' : 'Ended'}</dt>
               <dd>
@@ -174,7 +174,7 @@ export function DetailPage() {
           </div>
         </div>
 
-        <section>
+        <section className="card">
           <h2>History</h2>
           <ol className="history">
             {subscription.history.map((entry) => (

@@ -10,14 +10,14 @@ export function DecisionsCard({ decisions, activeCount }) {
 
   return (
     <Card title="Decisions" subtitle="All active subscriptions">
-      <div className="donut">
-        <ResponsiveContainer width="100%" height={190}>
+      <div className="chart">
+        <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={slices}
               dataKey="count"
-              innerRadius={56}
-              outerRadius={82}
+              innerRadius="66%"
+              outerRadius="96%"
               startAngle={90}
               endAngle={-270}
               stroke="#fff"

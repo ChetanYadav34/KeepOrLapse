@@ -11,9 +11,13 @@ export function NewPage() {
   };
 
   return (
-    <>
+    <div className="form-page">
       <h1>Add a subscription</h1>
-      <SubscriptionForm submitLabel="Add subscription" onSubmit={handleSubmit} onCancel={() => navigate('/subscriptions')} />
-    </>
+      <SubscriptionForm
+        submitLabel="Add subscription"
+        onSubmit={handleSubmit}
+        onCancel={() => navigate('/subscriptions')}
+      />
+    </div>
   );
 }

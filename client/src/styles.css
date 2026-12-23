@@ -5,6 +5,7 @@
   --line: #e3e5ee;
   --surface: #ffffff;
   --side: #f2f3f8;
+  --page: #f6f7fc;
   --brand: #5663c7;
   --brand-dark: #4450ae;
   --brand-soft: #e4e8fa;
@@ -15,10 +16,11 @@
   --good: #1b7a4b;
 
   font-family: Poppins, system-ui, sans-serif;
-  font-size: 15px;
+  /* All sizes use rem, so this one line scales the whole app up on large screens. */
+  font-size: clamp(15px, min(11px + 0.31vw, 1.62vh), 21px);
   line-height: 1.5;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--page);
 }
 
 * {
@@ -141,7 +143,7 @@ textarea {
   resize: vertical;
 }
 
-[aria-invalid='true'] {
+[aria-invalid="true"] {
   border-color: var(--danger);
 }
 
@@ -166,9 +168,26 @@ textarea {
   min-height: 100vh;
 }
 
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
 main {
-  max-width: 76rem;
-  padding: 1.75rem 2rem 4rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 130rem; /* only reached on very wide screens, where it stays centred */
+  margin: 0 auto;
+  padding: 1.25rem 2rem 1.25rem;
+}
+
+/* Forms are easier to fill in when they are not stretched across the screen. */
+.form-page {
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
 }
 
 .topbar {
@@ -178,6 +197,7 @@ main {
   gap: 1rem;
   height: 4.25rem;
   padding: 0 2rem;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
@@ -206,7 +226,12 @@ main {
 }
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
   padding: 0 1rem;
+  overflow-y: auto;
   background: var(--side);
 }
 
@@ -264,36 +289,51 @@ main {
   font-weight: 500;
 }
 
-/* Dashboard: cards are separated by lines, not boxes */
+/* Dashboard: the grid fills the screen height, and the charts grow with it */
 .dashboard {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 1.5rem;
+  grid-auto-rows: minmax(min-content, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
 }
 
 .card {
-  padding: 1.5rem 1.75rem;
-  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.card:hover {
+  border-color: #bcc4ee;
+  background: #eef0fd;
+  box-shadow: 0 8px 24px rgb(86 99 199 / 16%);
+  transform: translateY(-3px);
 }
 
 .card-wide {
   grid-column: span 2;
 }
 
-/* The first card of each row starts at the left edge. */
-.card:nth-child(1),
-.card:nth-child(3) {
-  padding-left: 0;
-  border-left: 0;
+/* A chart takes all the height left in its card. */
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 11rem;
 }
 
-.card:nth-child(1),
-.card:nth-child(2) {
-  padding-top: 0;
-}
-
-.card:nth-child(n + 3) {
-  border-top: 1px solid var(--line);
+.chart > .recharts-responsive-container {
+  position: absolute;
+  inset: 0;
 }
 
 .card-header {
@@ -301,6 +341,7 @@ main {
   justify-content: space-between;
   align-items: start;
   gap: 0.75rem;
+  margin-bottom: 0.4rem;
 }
 
 .card h3 {
@@ -342,7 +383,7 @@ main {
 }
 
 .legend li::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: 0.55rem;
   height: 0.55rem;
@@ -359,11 +400,6 @@ main {
   display: block;
   padding-left: 1.05rem;
   font-weight: 600;
-}
-
-.donut {
-  position: relative;
-  margin-top: 0.75rem;
 }
 
 .donut-total {
@@ -388,7 +424,7 @@ main {
   position: relative;
   width: 15.5rem;
   height: 13.5rem;
-  margin: 1rem auto 0;
+  margin: auto;
 }
 
 .bubble {
@@ -492,7 +528,10 @@ th {
 /* List page */
 .list {
   margin-top: 1.25rem;
-  border-block: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
 }
 
 .list li + li {
@@ -504,13 +543,14 @@ th {
   grid-template-columns: auto minmax(0, 1fr) 15rem 6.5rem;
   align-items: center;
   gap: 1rem;
-  padding: 0.85rem 0.5rem;
+  padding: 0.85rem 1.25rem;
+  transition: background-color 0.2s;
   color: inherit;
   text-decoration: none;
 }
 
 .row:hover {
-  background: #f8f9fd;
+  background: #eef0fd;
 }
 
 .row strong {
@@ -620,6 +660,7 @@ label {
 .facts {
   display: grid;
   gap: 0.35rem;
+  margin: 0;
 }
 
 .facts > div {
@@ -638,11 +679,12 @@ label {
 .detail-columns {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 2.5rem;
-  margin-top: 1.5rem;
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
 }
 
-.detail-columns .actions {
+.detail-columns > div > .actions {
   margin-top: 1.25rem;
 }
 
@@ -674,39 +716,26 @@ label {
 }
 
 /* Medium screens: cards in two columns */
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .dashboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .card,
-  .card:nth-child(n) {
-    padding: 1.5rem 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .card:nth-child(1) {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .card:nth-child(2),
-  .card:nth-child(4) {
-    padding-right: 1.5rem;
-  }
-  .card:nth-child(3),
-  .card:nth-child(5) {
-    padding-left: 1.5rem;
-    border-left: 1px solid var(--line);
+    grid-auto-rows: auto;
   }
   .detail-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Small screens: the sidebar becomes a row that scrolls sideways */
-@media (max-width: 720px) {
+/* Tablets: the sidebar becomes a row that scrolls sideways */
+@media (max-width: 900px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
+  }
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
   }
   .sidebar nav {
     display: flex;
@@ -721,6 +750,10 @@ label {
     flex: none;
     margin: 0;
   }
+}
+
+/* Phones: everything in one column */
+@media (max-width: 640px) {
   .topbar {
     height: auto;
     padding: 0.75rem 1rem;
@@ -738,10 +771,6 @@ label {
   .card-wide {
     grid-column: auto;
   }
-  .card:nth-child(n) {
-    padding-inline: 0;
-    border-left: 0;
-  }
   .form-row,
   .form-row-three {
     grid-template-columns: minmax(0, 1fr);
@@ -756,5 +785,14 @@ label {
   }
   .facts > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .card:hover {
+    transform: none;
   }
 }
