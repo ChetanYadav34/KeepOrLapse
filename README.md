@@ -4,6 +4,8 @@ A small web app that makes a team decide which software subscriptions to keep be
 
 **The problem:** small teams pay for many tools that renew automatically. Nobody is clearly responsible for each one, so tools that are no longer used keep getting charged. KeepOrLapse gives every subscription an owner, who must mark it Keep or Cancel before the renewal date.
 
+**Live demo:** <https://keeporlapse.vercel.app>. It uses shared sample data that anyone can change.
+
 ![Dashboard with spend, decisions, renewals and savings](docs/screenshots/dashboard.png)
 
 ## Features
@@ -157,7 +159,7 @@ Open <http://localhost:5173>. The API runs on port 5050.
 `vercel.json` deploys the React app and the API together, on one address.
 
 1. In MongoDB Atlas, create a database user that can read and write only a separate database, such as `keeporlapse-demo`. Under **Network Access**, allow `0.0.0.0/0`, because Vercel's addresses change.
-2. In Vercel, import this repository. Keep the root directory and the build settings as they are.
+2. In Vercel, import this repository. If another framework preset is selected, such as Services, change it to **Other**. Keep the root directory and the other build settings as they are.
 3. Before you deploy, add these environment variables:
 
    | Name | Value |
