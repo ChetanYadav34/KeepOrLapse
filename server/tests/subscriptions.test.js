@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { Subscription } from '../src/models/Subscription.js';
+import { subscriptionsToCsv } from '../src/utils/csv.js';
 import { addDays, nextRenewalDate, today } from '../src/utils/dates.js';
 
 // A separate database, so running the tests never touches your real data.
@@ -110,6 +111,62 @@ describe('listing subscriptions', () => {
   it('rejects an unknown view', async () => {
     expect((await list({ view: 'everything' })).status).toBe(400);
     expect((await list({ view: 'constructor' })).status).toBe(400);
+  });
+});
+
+describe('exporting subscriptions', () => {
+  it('returns CSV with an attachment filename', async () => {
+    await add();
+    const response = await request(app).get(`${BASE}/export`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/^text\/csv(?:;|$)/);
+    expect(response.headers['content-disposition']).toBe('attachment; filename=subscriptions.csv');
+  });
+
+  it('uses the same view and search filters as the list', async () => {
+    const match = await add({ name: 'Search Figma' });
+    await decide(match._id, 'keep');
+    const wrongView = await add({ name: 'Search Cancelled' });
+    await decide(wrongView._id, 'cancel');
+    const wrongSearch = await add({ name: 'Other Figma' });
+    await decide(wrongSearch._id, 'keep');
+
+    const filters = { view: 'keep', search: 'Search' };
+    const listed = await list(filters);
+    const exported = await request(app).get(`${BASE}/export`).query(filters);
+
+    expect(listed.body.map(({ name }) => name)).toEqual(['Search Figma']);
+    expect(exported.text).toBe(subscriptionsToCsv(listed.body));
+  });
+
+  it('quotes cells, protects formula-leading text, and preserves costs and dates', async () => {
+    await add({
+      name: 'Comma, "quote"\nand newline',
+      owner: '=owner',
+      cost: 9876,
+      renewalDate: '2026-02-28',
+      purpose: '+purpose',
+    });
+    for (const name of ['=formula', '+formula', '-formula', '@formula']) await add({ name });
+
+    const { text } = await request(app).get(`${BASE}/export`);
+
+    expect(text).toContain('"Comma, ""quote""\nand newline"');
+    expect(text).toContain("\"'=owner\"");
+    expect(text).toContain("\"'+purpose\"");
+    for (const name of ['=formula', '+formula', '-formula', '@formula']) {
+      expect(text).toContain(`"'${name}"`);
+    }
+    expect(text).toContain('"9876","monthly","2026-02-28"');
+  });
+
+  it('returns the quoted header row when no subscriptions match', async () => {
+    const { text } = await request(app).get(`${BASE}/export`).query({ view: 'keep' });
+
+    expect(text).toBe(
+      '"Name","Owner","Cost","Billing cycle","Renewal date","Purpose","Decision","Ended at"\r\n',
+    );
   });
 });
 

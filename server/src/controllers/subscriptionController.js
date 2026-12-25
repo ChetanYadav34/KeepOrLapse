@@ -1,10 +1,16 @@
 import * as subscriptionService from '../services/subscriptionService.js';
+import { subscriptionsToCsv } from '../utils/csv.js';
 
 // Express 5 passes rejected promises to the error handler by itself,
 // so these functions do not need try/catch.
 
 export async function list(req, res) {
   res.json(await subscriptionService.listSubscriptions(req.query));
+}
+
+export async function exportCsv(req, res) {
+  const subscriptions = await subscriptionService.listSubscriptions(req.query);
+  res.type('text/csv').attachment('subscriptions.csv').send(subscriptionsToCsv(subscriptions));
 }
 
 export async function get(req, res) {

@@ -33,6 +33,9 @@ export function ListPage() {
   return (
     <>
       <h1>{view ? view.title : 'Subscriptions'}</h1>
+      <a href={`/api/subscriptions/export?${queryString}`} className="button" download="subscriptions.csv">
+        Export CSV
+      </a>
       {search && (
         <p className="muted">
           Results for “{search}”.{' '}

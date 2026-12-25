@@ -9,6 +9,7 @@ export const subscriptionRoutes = Router();
 subscriptionRoutes.param('id', validateObjectId);
 
 subscriptionRoutes.get('/', subscriptions.list);
+subscriptionRoutes.get('/export', subscriptions.exportCsv);
 subscriptionRoutes.get('/:id', subscriptions.get);
 subscriptionRoutes.post('/', requireJsonBody, subscriptions.create);
 subscriptionRoutes.patch('/:id', requireJsonBody, subscriptions.update);
