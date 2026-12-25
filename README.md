@@ -50,6 +50,7 @@ stateDiagram-v2
 | Frontend | React 19, React Router, Vite, plain CSS |
 | Charts, icons and font | Recharts, Lucide, Poppins |
 | Testing | Vitest, Supertest |
+| Hosting | Vercel, with the API as one function |
 
 ## Architecture
 
@@ -64,6 +65,7 @@ flowchart LR
 ```
 
 ```text
+api/               Vercel's entry point, which loads server/src/vercel.js
 server/
   src/
     config/        database connection and shared constants
@@ -75,6 +77,7 @@ server/
     utils/         date calculations, CSV conversion and the AppError class
     app.js         builds the Express app
     server.js      connects to MongoDB and starts the app
+    vercel.js      runs the same app on Vercel
   tests/           API and date tests
 client/
   src/
@@ -148,6 +151,30 @@ npm run dev    # starts the API and the React app together
 ```
 
 Open <http://localhost:5173>. The API runs on port 5050.
+
+## Deploying to Vercel
+
+`vercel.json` deploys the React app and the API together, on one address.
+
+1. In MongoDB Atlas, create a database user that can read and write only a separate database, such as `keeporlapse-demo`. Under **Network Access**, allow `0.0.0.0/0`, because Vercel's addresses change.
+2. In Vercel, import this repository. Keep the root directory and the build settings as they are.
+3. Before you deploy, add these environment variables:
+
+   | Name | Value |
+   | --- | --- |
+   | `MONGODB_URI` | The Atlas connection string, ending in `/keeporlapse-demo` |
+   | `TIME_ZONE` | `Asia/Kolkata` |
+
+4. Deploy, then open `/api/health` on the new address. It returns `{"status":"ok"}` when the API can reach the database.
+5. The new database is empty. To add the sample subscriptions, run this on your computer with the same connection string:
+
+   ```bash
+   MONGODB_URI="your-connection-string" npm run seed
+   ```
+
+   In PowerShell, use `$env:MONGODB_URI="your-connection-string"; npm run seed`, then close that window.
+
+The API runs in Mumbai (`bom1`). If your database is in another region, change `regions` in `vercel.json` to the nearest one. If you change a variable later, redeploy to apply it.
 
 ## Testing
 
