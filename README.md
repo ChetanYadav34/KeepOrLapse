@@ -22,6 +22,7 @@ A small web app that makes a team decide which software subscriptions to keep be
 - Confirm a cancellation. The subscription moves to Ended and stays as a read-only record.
 - Follow the history of decisions and renewals, including renewals that happened without a decision.
 - Search by tool or owner, and open a list for each decision from the sidebar. The search and list are kept in the URL, so they can be refreshed or shared.
+- Export the list you are viewing as a CSV file, with the same search and filter.
 - Use it on any screen size. The dashboard fills wide screens and becomes a single column on phones.
 - Get clear messages for invalid input, missing records, actions that are not allowed and a server that is down.
 
@@ -71,7 +72,7 @@ server/
     controllers/   read the request, call the service, send the response
     routes/        URL to controller mapping
     middleware/    id check, body check, error handling
-    utils/         date calculations and the AppError class
+    utils/         date calculations, CSV conversion and the AppError class
     app.js         builds the Express app
     server.js      connects to MongoDB and starts the app
   tests/           API and date tests
@@ -98,6 +99,7 @@ client/
 | GET | `/api/health` | Check that the API is running |
 | GET | `/api/dashboard` | All the numbers on the dashboard |
 | GET | `/api/subscriptions` | List subscriptions. Optional: `search`, and `view` as `active`, `needs-decision`, `keep`, `cancel` or `ended` |
+| GET | `/api/subscriptions/export` | Download the list as CSV. Takes the same `search` and `view` |
 | GET | `/api/subscriptions/:id` | Get one subscription with its history |
 | POST | `/api/subscriptions` | Add a subscription |
 | PATCH | `/api/subscriptions/:id` | Edit its details |
@@ -155,7 +157,7 @@ npm test
 
 The API tests need MongoDB to be running. They use a separate database, `keeporlapse-test`, and clear it as they run. To use a different one, set `MONGODB_TEST_URI`.
 
-They cover adding, validating, listing, searching, editing and deleting subscriptions, the 30-day decision window, the rules for deciding, renewing and ending, simultaneous changes, and the dashboard's totals, charges by month and savings. Separate tests cover date calculations, such as renewing on 31 January, and frontend formatting.
+They cover adding, validating, listing, searching, editing and deleting subscriptions, the 30-day decision window, the rules for deciding, renewing and ending, simultaneous changes, the CSV export, and the dashboard's totals, charges by month and savings. Separate tests cover date calculations, such as renewing on 31 January, and frontend formatting.
 
 ## Screenshots
 
@@ -172,35 +174,50 @@ They cover adding, validating, listing, searching, editing and deleting subscrip
 - All costs are in Indian rupees.
 - A monthly renewal on the 31st moves to the last day of a shorter month and then stays on that day. Edit the date to move it back.
 - If two people have the edit form open, the later save wins.
+- The CSV file is UTF-8. Excel may show letters outside English incorrectly if you open the file directly. Use **Data > From Text/CSV** to import it.
 - The React components have no automated tests.
 
 ## AI development experience
 
-<!--
-  TODO: complete this section before you submit, then delete this comment.
-  Write only what really happened. Keep 3 to 5 activities.
-  Also mention any other AI tools that helped build the project.
--->
+I used two AI tools:
 
-> **TODO:** describe in 2 or 3 sentences how you used the Code0 VS Code extension and any other AI tools.
+- **Code0** (VS Code extension, with GitHub Copilot as its coding agent) helped me understand the renewal code, and then plan, build and test the CSV export. The four activities are below.
+- **Claude** built most of the first version and the dashboard. It also reviewed Code0's output and helped write this README.
 
-### Activity 1: TODO title
+Code0's planning service kept returning "Not authenticated", so I approved its plan in the chat instead.
 
-- **What I asked Code0 to do:** TODO
-- **How it helped:** TODO
-- **What I checked myself:** TODO
-- **Final outcome:** TODO (link the commit)
+### Activity 1: Understanding the renewal flow
 
-### Activity 2: TODO title
+- **What I asked Code0 to do:** Explain what happens from clicking Renew to the MongoDB save, naming each file and function and every rule that can block a renewal, without changing code.
+- **How it helped:** It traced the request from `DetailPage.jsx` through the API client, route, controller and service to the save, and listed the blocking rules and their status codes.
+- **Review:** Claude compared the answer with the code and found it correct.
+- **What I checked myself:** I read the `renew` rules in `subscriptionService.js`. A subscription that has ended, is marked Cancel or is not due yet cannot be renewed.
+- **Final outcome:** A clear map of the code before adding a feature. No code was changed.
 
-- **What I asked Code0 to do:** TODO
-- **How it helped:** TODO
-- **What I checked myself:** TODO
-- **Final outcome:** TODO (link the commit)
+### Activity 2: Building the CSV export
 
-### Activity 3: TODO title
+- **What I asked Code0 to do:** Add `GET /api/subscriptions/export` and an Export CSV link that keep the current view and search.
+- **How it helped:** It planned the change, then wrote `csv.js`, the controller, the route and the link in small edits that I approved one at a time. It reused the existing list query, so the export and the list always match.
+- **Review:** Claude checked the diffs, and later moved the link beside the page title because it was stretched across the page.
+- **What I checked myself:** I read each diff before approving it, and opened an exported file in Excel.
+- **Final outcome:** Users can download the list they are viewing ([64e092f](https://github.com/ChetanYadav34/KeepOrLapse/commit/64e092f26f4ac27f00d3a71ef8d47b7469fc4611)).
 
-- **What I asked Code0 to do:** TODO
-- **How it helped:** TODO
-- **What I checked myself:** TODO
-- **Final outcome:** TODO (link the commit)
+### Activity 3: Rejecting a broken first attempt
+
+- **What happened:** My first try at the export used a free OpenRouter model inside Code0. It changed much more code than I asked for, and the result could not run.
+- **What was wrong:** Claude's review of the output found these problems:
+  - The service imported `listSubscriptions` from itself while also defining it.
+  - The controller called a function that did not exist.
+  - `/export` came after `/:id`, so "export" was treated as an id.
+  - The link opened a React page instead of downloading a file.
+  - The check for spreadsheet formulas, `[=+-\@]`, also matched digits, so it would have changed costs and dates.
+- **What I did:** I stashed the attempt, switched Code0 to GitHub Copilot and gave it smaller steps with stricter rules.
+- **Final outcome:** The second attempt only added lines to the existing files, and `subscriptionService.js` did not change.
+
+### Activity 4: Testing the export
+
+- **What I asked Code0 to do:** Add tests for the export without changing the existing ones, then run the whole suite.
+- **How it helped:** It wrote four tests. They cover the download headers, matching filters, special characters and formulas, and an empty result.
+- **Debugging:** The first run failed because one new test expected quotes around the file name in a header. The file name itself was correct, so Code0 fixed the test and ran the suite again.
+- **What I checked myself:** I ran `npm test` myself.
+- **Final outcome:** All 36 server tests and 8 client tests passed.
